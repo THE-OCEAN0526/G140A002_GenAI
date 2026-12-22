@@ -4,21 +4,26 @@ G140A002 ｜ 2026-12-22 ｜ WSL Linux
 
 用同一段描述和 Seed 比較三個擴散模型。網頁與命令列共用 [pipeline.py](pipeline.py)，每次只保留一個模型。偵測到 CUDA 時使用 FP16，否則在 CPU 上使用 FP32。
 
-## 驗證進度（2026-12-22 複測）
+## 實測成果（2026-12-22）
 
-在 Ubuntu 24.04.5 的 WSL2 沙盒中，四個 Python 檔案編譯成功，兩項離線測試通過。PyTorch 未偵測到可用 CUDA。PyPI 與 Hugging Face 無法解析，尚缺 torchvision、accelerate、diffusers、gradio。Gradio 未啟動，HTTP 連線及模型生成均未通過，outputs/ 尚無成果。Colab CLI 0.8.1 已安裝，授權狀態未確認。
+![霧中海岸的紅白燈塔](outputs/sd-turbo_seed42_d6799fa82647.png)
 
-已比對 GitHub main 的 d3023ea 與本機同一提交，11 個檔案內容一致。[操作與耗時紀錄](20261222.md)
+使用下方第一個生成指令，SD-Turbo 在本機 CPU 以 FP32 生成 512×512 PNG，Seed 42、2 步、CFG 0，推論耗時 7.913 秒。Gradio 首頁回傳 HTTP 200。另兩個模型尚未實測。
+
+沙盒外 GTX 1650 通過 CUDA 張量測試。Colab CLI 仍須人工登入。詳見[操作與耗時紀錄](20261222.md#開放網路後的-wsl-複測2026-12-22)。
 
 ## 在 WSL 執行
 
 從本作業目錄執行。已有 .venv 時略過建立步驟。這台機器的 uv 位於 ~/.hermes/bin。
 
 ```bash
-export PATH="$HOME/.hermes/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.hermes/bin:$PATH"
 uv venv --python python3 .venv
 source .venv/bin/activate
-uv pip install -r requirements.txt
+export HF_HOME="$PWD/.cache/hf"
+export HF_HUB_DISABLE_XET=1
+uv pip install -r requirements.txt "transformers==5.27.1"
+uv pip check
 python -m unittest -v
 python app.py
 ```
@@ -47,6 +52,12 @@ PNG 存在 [outputs/](outputs/)，檔名包含模型、實際 Seed 與隨機識�
 ## Colab 備案
 
 在 [Google Colab](https://colab.research.google.com/) 上傳 [colab.ipynb](colab.ipynb)。程式已內嵌，不需要 GitHub 或 Drive。先選 CPU，逐格執行，將最後一格下載的 PNG 放回 outputs/。若要用 T4，先確認配額及費率，無法確認免費時不要建立。結束時刪除本次執行階段。
+
+### CLI 授權排查
+
+在自己的 WSL 終端執行 `colab status`。若出現 `invalid_grant`，關閉舊授權頁，只保留一次登入流程。用該次產生的網址登入，立即將新授權碼完整貼回同一個等待中的終端一次。過期、重複使用或混用不同流程的授權碼都可能導致失敗。請勿把授權碼或完整授權網址貼到聊天或版本庫。
+
+若提示無可用的 keyring 後端，請確認 WSL 工作階段能使用已解鎖的 Secret Service 鑰匙圈。這會影響憑證保存。登入後以 `colab usage` 驗證帳戶存取。若仍失敗，記錄去識別化的錯誤類型與時間即可。
 
 ## 參考來源
 

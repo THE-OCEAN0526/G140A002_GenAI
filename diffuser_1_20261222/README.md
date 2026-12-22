@@ -4,7 +4,11 @@ G140A002 ｜ 2026-12-22 ｜ WSL Linux
 
 用同一段描述和 Seed 比較三個擴散模型。網頁與命令列共用 [pipeline.py](pipeline.py)，每次只保留一個模型。偵測到 CUDA 時使用 FP16，否則在 CPU 上使用 FP32。
 
-**目前驗證進度**　離線測試通過。因終端機 DNS 受限，尚未完成套件安裝、Gradio 連線及模型推論。[完整操作紀錄](20261222.md)
+## 驗證進度（2026-12-22 複測）
+
+在 Ubuntu 24.04.5 的 WSL2 沙盒中，四個 Python 檔案編譯成功，兩項離線測試通過。PyTorch 未偵測到可用 CUDA。PyPI 與 Hugging Face 無法解析，尚缺 torchvision、accelerate、diffusers、gradio。Gradio 未啟動，HTTP 連線及模型生成均未通過，outputs/ 尚無成果。Colab CLI 0.8.1 已安裝，授權狀態未確認。
+
+已比對 GitHub main 的 d3023ea 與本機同一提交，11 個檔案內容一致。[操作與耗時紀錄](20261222.md)
 
 ## 在 WSL 執行
 
